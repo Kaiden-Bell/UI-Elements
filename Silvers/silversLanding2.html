@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SILVERS // MOTION ARCHITECT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;900&family=JetBrains+Mono:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050505;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --silver: #e0e0e0;
+            --accent: #ffffff;
+            --font-sans: 'Inter', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, oxygen, ubuntu, cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: crosshair;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--silver);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Grain Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.04;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3ExternalLinkIcon%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-family: var(--font-mono);
+            font-weight: 500;
+            font-size: 0.9rem;
+            letter-spacing: 0.2rem;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+
+        .nav-links a {
+            color: var(--silver);
+            text-decoration: none;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .hero-title-wrap {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: clamp(5rem, 15vw, 12rem);
+            font-weight: 900;
+            line-height: 0.8;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            margin-left: -0.05em;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.2);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .hero-title:hover {
+            color: var(--accent);
+            -webkit-text-stroke: 1px var(--accent);
+            filter: drop-shadow(0 0 30px rgba(255,255,255,0.3));
+        }
+
+        .hero-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            margin-top: 20px;
+            max-width: 400px;
+            opacity: 0.6;
+        }
+
+        /* Glass Panel Grid */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+            padding-bottom: 100px;
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s ease, border-color 0.4s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255,255,255,0.4);
+            transform: translateY(-5px);
+        }
+
+        .glass-card::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.05) 100%);
+            pointer-events: none;
+        }
+
+        .card-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            display: block;
+            opacity: 0.5;
+        }
+
+        /* Specific Component: Technical Deck */
+        .tech-deck {
+            grid-column: span 4;
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .tech-stat {
+            font-family: var(--font-mono);
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 10px 0;
+        }
+
+        .tech-stat span:last-child {
+            font-weight: 500;
+            color: var(--accent);
+        }
+
+        /* Specific Component: Featured Edit */
+        .featured-edit {
+            grid-column: span 8;
+            height: 400px;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: flex-end;
+            padding: 40px;
+            position: relative;
+        }
+
+        .featured-edit video {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        .edit-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        /* Floating Elements */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            transform: rotate(90deg);
+            transform-origin: right bottom;
+            letter-spacing: 0.3em;
+            opacity: 0.4;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Data Visualization Component */
+        .data-viz {
+            grid-column: span 12;
+            height: 150px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .data-point {
+            flex: 1;
+        }
+
+        .data-bar {
+            height: 2px;
+            background: rgba(255,255,255,0.1);
+            width: 100%;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .data-fill {
+            position: absolute;
+            height: 100%;
+            background: var(--accent);
+            width: 0;
+            transition: width 1.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 900px) {
+            .grid-layout { grid-template-columns: 1fr; }
+            .tech-deck, .featured-edit, .data-viz { grid-column: span 1; }
+            .hero-title { font-size: 5rem; }
+            .nav-links { display: none; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">SILVERS.PROJECT</div>
+        <div class="nav-links">
+            <a href="#">Showreel</a>
+            <a href="#">Workflow</a>
+            <a href="#">Contact</a>
+            <a href="#">[ 2024 ]</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <section class="hero">
+            <div class="hero-title-wrap">
+                <h1 class="hero-title">SILVERS</h1>
+                <p class="hero-subtitle">High-fidelity motion design and technical editing for tactical cinematics.</p>
+            </div>
+            <div class="scroll-indicator">SCROLL TO EXPLORE</div>
+        </section>
+
+        <section class="grid-layout">
+            
+            <div class="glass-card tech-deck reveal">
+                <div>
+                    <span class="card-label">Terminal / Tech Stack</span>
+                    <div class="tech-stat"><span>SOFTWARE</span><span>AE + PR</span></div>
+                    <div class="tech-stat"><span>WORKFLOW</span><span>60 FPS NATIVE</span></div>
+                    <div class="tech-stat"><span>COLOR</span><span>LOG-C / ACES</span></div>
+                    <div class="tech-stat"><span>AUDIO</span><span>SPATIAL MASTER</span></div>
+                </div>
+                <div class="tech-stat" style="border: none;">
+                    <span style="opacity: 0.3;">SYSTEM STATUS</span>
+                    <span style="color: #00ff66; font-size: 0.7rem;">● OPERATIONAL</span>
+                </div>
+            </div>
+
+            <div class="glass-card featured-edit reveal">
+                <video autoplay muted loop playsinline>
+                    <!-- Visual Placeholder for a clean edit vibe -->
+                    <source src="" type="video/mp4">
+                </video>
+                <div>
+                    <span class="card-label">Current Project</span>
+                    <h2 class="edit-title">NEON RECOIL</h2>
+                    <p style="font-family: var(--font-mono); font-size: 0.7rem; opacity: 0.6; margin-top: 10px;">PREMIUM CINEMATIC EDIT / 4K / 1:44</p>
+                </div>
+            </div>
+
+            <div class="glass-card data-viz reveal">
+                <div class="data-point">
+                    <span class="card-label">Precision Sync</span>
+                    <div class="data-bar"><div class="data-fill" style="width: 98%;"></div></div>
+                </div>
+                <div class="data-point">
+                    <span class="card-label">VFX Complexity</span>
+                    <div class="data-bar"><div class="data-fill" style="width: 85%;"></div></div>
+                </div>
+                <div class="data-point">
+                    <span class="card-label">Color Grading</span>
+                    <div class="data-bar"><div class="data-fill" style="width: 92%;"></div></div>
+                </div>
+            </div>
+
+            <div class="glass-card reveal" style="grid-column: span 6; height: 300px;">
+                <span class="card-label">Process / 01</span>
+                <h3 style="font-size: 1.5rem; font-weight: 400; margin-bottom: 15px;">FRAME-BY-FRAME</h3>
+                <p style="opacity: 0.5; font-size: 0.9rem;">Every sequence is hand-curated to ensure maximum impact and seamless flow. We don't just cut clips; we build rhythm through visual architecture.</p>
+            </div>
+
+            <div class="glass-card reveal" style="grid-column: span 6; height: 300px;">
+                <span class="card-label">Process / 02</span>
+                <h3 style="font-size: 1.5rem; font-weight: 400; margin-bottom: 15px;">SOUND DESIGN</h3>
+                <p style="opacity: 0.5; font-size: 0.9rem;">Layered foley and immersive soundscapes designed to make every shot felt. Audio is the skeleton that supports the muscle of the visual.</p>
+            </div>
+
+        </section>
+    </div>
+
+    <script>
+        // Intersection Observer for Reveal Animations
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    
+                    // Animate data bars specifically
+                    const bars = entry.target.querySelectorAll('.data-fill');
+                    bars.forEach(bar => {
+                        const targetWidth = bar.style.width;
+                        bar.style.width = '0';
+                        setTimeout(() => {
+                            bar.style.width = targetWidth;
+                        }, 200);
+                    });
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Subtle Mouse Follow Parallax for Glass Cards
+        document.addEventListener('mousemove', (e) => {
+            const cards = document.querySelectorAll('.glass-card');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+
+            cards.forEach(card => {
+                const rect = card.getBoundingClientRect();
+                const cardX = (rect.left + rect.width / 2) / window.innerWidth;
+                const cardY = (rect.top + rect.height / 2) / window.innerHeight;
+                
+                const moveX = (x - cardX) * 15;
+                const moveY = (y - cardY) * 15;
+                
+                if (window.innerWidth > 900) {
+                    card.style.boxShadow = `${-moveX}px ${-moveY}px 40px rgba(0,0,0,0.5)`;
+                }
+            });
+        });
+
+        // Intro Animation
+        window.addEventListener('load', () => {
+            document.querySelector('.hero-title').style.transform = 'translateY(0)';
+            document.querySelector('.hero-title').style.opacity = '1';
+        });
+    </script>
+</body>
+</html>
