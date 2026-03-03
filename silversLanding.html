@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SILVERS // ARCHIVE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --obsidian-deep: #050505;
+            --obsidian-surface: #0a0a0a;
+            --machined-edge: #1a1a1a;
+            --milled-border: #2a2a2a;
+            --accent-silver: #e0e0e0;
+            --accent-dim: #666666;
+            --glint: rgba(255, 255, 255, 0.05);
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: crosshair;
+        }
+
+        body {
+            background-color: var(--obsidian-deep);
+            color: var(--accent-silver);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            line-height: 1.4;
+        }
+
+        /* Machined Texture Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* SVG Grain Filter */
+        .grain-svg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+            position: relative;
+        }
+
+        .nav-system {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 10;
+        }
+
+        .brand-mark {
+            font-family: var(--font-mono);
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: -0.05em;
+            text-transform: uppercase;
+            padding: 8px 12px;
+            border: 1px solid var(--machined-edge);
+            background: var(--obsidian-surface);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fff;
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(0.8); }
+        }
+
+        .hero-title-container {
+            position: relative;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .hero-title {
+            font-size: clamp(80px, 15vw, 240px);
+            font-weight: 900;
+            letter-spacing: -0.06em;
+            line-height: 0.8;
+            margin-left: -0.05em;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--milled-border);
+            position: relative;
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .hero-title::after {
+            content: "SILVERS";
+            position: absolute;
+            top: 0; left: 0;
+            color: var(--accent-silver);
+            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+            transform: translateY(-2px);
+        }
+
+        .hero-title:hover {
+            -webkit-text-stroke: 1px var(--accent-silver);
+            transform: translateZ(20px);
+        }
+
+        .machined-specs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--machined-edge);
+            padding-top: 20px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--accent-dim);
+            text-transform: uppercase;
+        }
+
+        .spec-item span {
+            display: block;
+            color: var(--accent-silver);
+            margin-top: 4px;
+        }
+
+        .work-grid {
+            padding: 0 40px 100px 40px;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+
+        .content-node {
+            grid-column: span 6;
+            background: var(--obsidian-surface);
+            border: 1px solid var(--machined-edge);
+            position: relative;
+            aspect-ratio: 16/9;
+            overflow: hidden;
+            transition: border-color 0.4s ease;
+        }
+
+        .content-node:hover {
+            border-color: var(--accent-dim);
+        }
+
+        .content-node::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, transparent 49%, var(--machined-edge) 50%, transparent 51%);
+            background-size: 10px 10px;
+            opacity: 0.1;
+        }
+
+        .node-overlay {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%;
+            padding: 24px;
+            background: linear-gradient(to top, var(--obsidian-deep), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .content-node:hover .node-overlay {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .node-meta h3 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .node-meta p {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--accent-dim);
+        }
+
+        .btn-play {
+            width: 48px;
+            height: 48px;
+            border: 1px solid var(--accent-silver);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: var(--accent-silver);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .btn-play:hover {
+            background: var(--accent-silver);
+            color: var(--obsidian-deep);
+        }
+
+        .tech-sidebar {
+            position: fixed;
+            right: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            mix-blend-mode: difference;
+            z-index: 1000;
+        }
+
+        .sidebar-item {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            writing-mode: vertical-rl;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-dim);
+        }
+
+        .sidebar-line {
+            width: 1px;
+            height: 60px;
+            background: var(--machined-edge);
+            margin-top: 10px;
+        }
+
+        footer {
+            padding: 80px 40px;
+            border-top: 1px solid var(--machined-edge);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scroll-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .content-node { grid-column: span 12; }
+            .hero-title { font-size: 20vw; }
+            .tech-sidebar { display: none; }
+            .machined-specs { grid-template-columns: 1fr; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="grain-svg">
+        <filter id='noiseFilter'>
+            <feTurbulence 
+                type='fractalNoise' 
+                baseFrequency='0.65' 
+                numOctaves='3' 
+                stitchTiles='stitch'/>
+        </filter>
+        <rect width='100%' height='100%' filter='url(#noiseFilter)' />
+    </svg>
+
+    <div class="tech-sidebar">
+        <div class="sidebar-item">Sequence Archive <div class="sidebar-line"></div></div>
+        <div class="sidebar-item">Motion Design <div class="sidebar-line"></div></div>
+        <div class="sidebar-item">VFX Engine <div class="sidebar-line"></div></div>
+    </div>
+
+    <header>
+        <nav class="nav-system">
+            <div class="brand-mark">
+                <div class="status-dot"></div>
+                SILVERS // SYS_01
+            </div>
+            <div class="brand-mark" style="border: none;">
+                LOC: LONDON // EST. 2021
+            </div>
+        </nav>
+
+        <div class="hero-title-container">
+            <h1 class="hero-title">SILVERS</h1>
+        </div>
+
+        <div class="machined-specs">
+            <div class="spec-item">
+                Project Stage
+                <span>Machined Post-Production</span>
+            </div>
+            <div class="spec-item">
+                Output Specs
+                <span>4K / 60FPS / HDR-10</span>
+            </div>
+            <div class="spec-item">
+                Availability
+                <span>Q3 // Restricted</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="work-grid">
+        <!-- Node 1 -->
+        <div class="content-node scroll-reveal" style="grid-column: span 8;">
+            <div class="node-overlay">
+                <div class="node-meta">
+                    <p>PHASE_01 // MONTAGE</p>
+                    <h3>KINETIC_FLOW</h3>
+                </div>
+                <button class="btn-play">▶</button>
+            </div>
+        </div>
+
+        <!-- Node 2 -->
+        <div class="content-node scroll-reveal" style="grid-column: span 4;">
+            <div class="node-overlay">
+                <div class="node-meta">
+                    <p>PHASE_02 // VFX</p>
+                    <h3>PARTICLE_STRIP</h3>
+                </div>
+                <button class="btn-play">▶</button>
+            </div>
+        </div>
+
+        <!-- Node 3 -->
+        <div class="content-node scroll-reveal" style="grid-column: span 4;">
+            <div class="node-overlay">
+                <div class="node-meta">
+                    <p>PHASE_03 // CINEMATIC</p>
+                    <h3>GHOST_UNIT</h3>
+                </div>
+                <button class="btn-play">▶</button>
+            </div>
+        </div>
+
+        <!-- Node 4 -->
+        <div class="content-node scroll-reveal" style="grid-column: span 8;">
+            <div class="node-overlay">
+                <div class="node-meta">
+                    <p>PHASE_04 // COLOR</p>
+                    <h3>CHROME_LUSTRE</h3>
+                </div>
+                <button class="btn-play">▶</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="brand-mark">
+            INITIATE COLLABORATION
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 10px; color: var(--accent-dim);">
+            &copy; MMXXIV SILVERS. ALL DATA PROTECTED.
+        </div>
+    </footer>
+
+    <script>
+        // Intersection Observer for Scroll Reveals
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.scroll-reveal').forEach(el => observer.observe(el));
+
+        // Subtle parallax/tilt for hero title
+        const hero = document.querySelector('.hero-title');
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 50;
+            const y = (window.innerHeight / 2 - e.pageY) / 50;
+            hero.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        // Console styling for "Silvers" feel
+        console.log('%c SILVERS // SYSTEM ONLINE ', 'background: #000; color: #fff; border: 1px solid #333; padding: 10px;');
+    </script>
+</body>
+</html>
