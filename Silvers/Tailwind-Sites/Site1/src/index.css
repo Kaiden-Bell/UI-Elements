@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;900&family=JetBrains+Mono:wght@300;500&display=swap');
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-bg: #050505;
+  --color-silver: #e0e0e0;
+  --color-glass: rgba(255, 255, 255, 0.03);
+  --color-glass-border: rgba(255, 255, 255, 0.12);
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-silver font-sans antialiased selection:bg-white selection:text-black;
+    cursor: crosshair;
+  }
+
+  /* Grain Overlay */
+  body::before {
+    content: "";
+    @apply fixed inset-0 pointer-events-none z-[9999] opacity-[0.04];
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-glass backdrop-blur-2xl border border-glass-border transition-all duration-500;
+  }
+  
+  .glass-panel:hover {
+    @apply border-white/40 -translate-y-1 shadow-[0_0_40px_rgba(0,0,0,0.5)];
+  }
+
+  .text-stroke {
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+    color: transparent;
+  }
+
+  .text-stroke:hover {
+    -webkit-text-stroke: 1px white;
+    @apply text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.3)];
+  }
+}

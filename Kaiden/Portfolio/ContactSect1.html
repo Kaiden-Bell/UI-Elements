@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesque:wght@300;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --patina-green: #43b3ae;
+            --oxidized-teal: #244d4b;
+            --deep-copper: #b87333;
+            --raw-copper: #e38e49;
+            --slate-base: #0a1414;
+            --trace-dim: rgba(67, 179, 174, 0.15);
+            --font-main: 'Space Grotesque', sans-serif;
+            --font-mono: 'Space Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--slate-base);
+            color: var(--patina-green);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+        }
+
+        /* Noise & Texture Overlay */
+        .grain-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.04;
+            filter: contrast(150%) brightness(100%);
+        }
+
+        .schematic-contact {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4rem 2rem;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #152a29 0%, #0a1414 100%);
+        }
+
+        /* SVG Schematic Lines */
+        .schematic-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(var(--trace-dim) 1px, transparent 1px),
+                linear-gradient(90deg, var(--trace-dim) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 4rem;
+            align-items: start;
+        }
+
+        /* Typography Hierarchy */
+        .label {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--deep-copper);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .label::before {
+            content: '';
+            width: 30px;
+            height: 1px;
+            background: var(--deep-copper);
+        }
+
+        h2 {
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 300;
+            line-height: 0.9;
+            color: var(--patina-green);
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 0 15px rgba(67, 179, 174, 0.2));
+        }
+
+        .description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 450px;
+            color: rgba(67, 179, 174, 0.7);
+            margin-bottom: 3rem;
+        }
+
+        /* Contact Nodes */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1px;
+            background: var(--trace-dim);
+            border: 1px solid var(--trace-dim);
+        }
+
+        .contact-node {
+            background: rgba(10, 20, 20, 0.8);
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-node:hover {
+            background: rgba(67, 179, 174, 0.05);
+            padding-left: 2.5rem;
+        }
+
+        .contact-node::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--deep-copper);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .contact-node:hover::after {
+            transform: scaleY(1);
+        }
+
+        .node-info .title {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--deep-copper);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .node-info .value {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .node-icon {
+            opacity: 0.3;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .contact-node:hover .node-icon {
+            opacity: 1;
+            transform: translateX(5px) rotate(5deg);
+        }
+
+        /* Hardware Details (The "Schematic" fluff) */
+        .hardware-details {
+            margin-top: 4rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            border-top: 1px solid var(--trace-dim);
+            padding-top: 2rem;
+        }
+
+        .detail-item {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--oxidized-teal);
+        }
+
+        .detail-item span {
+            color: var(--deep-copper);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        @media (max-width: 968px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+            h2 { font-size: 3.5rem; }
+        }
+
+        /* SVG Distort Filter */
+        .distort-filter { position: absolute; width: 0; height: 0; }
+
+        .copper-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(184, 115, 51, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            mix-blend-mode: screen;
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="distort-filter">
+        <filter id="noise">
+            <feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="3" stitchTiles="stitch" />
+            <feColorMatrix type="saturate" values="0" />
+            <feComponentTransfer>
+                <feFuncR type="table" tableValues="0 1" />
+                <feFuncG type="table" tableValues="0 1" />
+                <feFuncB type="table" tableValues="0 1" />
+                <feFuncA type="table" tableValues="0 0.2" />
+            </feComponentTransfer>
+        </filter>
+    </svg>
+
+    <div class="grain-overlay" style="filter: url(#noise);"></div>
+
+    <section class="schematic-contact">
+        <div class="schematic-grid"></div>
+        <div class="copper-glow" id="cursor-glow"></div>
+
+        <div class="container">
+            <div class="info-side">
+                <div class="label">Signal Integrity</div>
+                <h2>Connect<br/>To Node</h2>
+                <p class="description">
+                    Available for specialized hardware architectural consulting, FPGA design, and high-speed PCB optimization. Current latency: &lt;12ms.
+                </p>
+
+                <div class="hardware-details">
+                    <div class="detail-item">
+                        <span>// PHYS_LOC</span>
+                        40.7128° N, 74.0060° W
+                    </div>
+                    <div class="detail-item">
+                        <span>// STATUS</span>
+                        SYSTEM_ACTIVE_IO
+                    </div>
+                    <div class="detail-item">
+                        <span>// VOLTAGE</span>
+                        1.2V Core / 3.3V IO
+                    </div>
+                    <div class="detail-item">
+                        <span>// ARCH</span>
+                        x86_64_HWD_RE
+                    </div>
+                </div>
+            </div>
+
+            <div class="links-side">
+                <div class="contact-grid">
+                    <a href="#" class="contact-node">
+                        <div class="node-info">
+                            <span class="title">0x01 Repository</span>
+                            <span class="value">GitHub</span>
+                        </div>
+                        <div class="node-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
+                        </div>
+                    </a>
+
+                    <a href="#" class="contact-node">
+                        <div class="node-info">
+                            <span class="title">0x02 Professional</span>
+                            <span class="value">LinkedIn</span>
+                        </div>
+                        <div class="node-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                        </div>
+                    </a>
+
+                    <a href="#" class="contact-node">
+                        <div class="node-info">
+                            <span class="title">0x03 Direct Mail</span>
+                            <span class="value">Email Link</span>
+                        </div>
+                        <div class="node-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                        </div>
+                    </a>
+
+                    <a href="#" class="contact-node">
+                        <div class="node-info">
+                            <span class="title">0x04 Blueprints</span>
+                            <span class="value">Download CV</span>
+                        </div>
+                        <div class="node-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const glow = document.getElementById('cursor-glow');
+        const section = document.querySelector('.schematic-contact');
+
+        section.addEventListener('mousemove', (e) => {
+            const rect = section.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            glow.style.transform = `translate(${x - 200}px, ${y - 200}px)`;
+        });
+
+        // Entrance animation
+        window.addEventListener('load', () => {
+            const nodes = document.querySelectorAll('.contact-node');
+            nodes.forEach((node, i) => {
+                node.style.opacity = '0';
+                node.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    node.style.transition = 'all 0.6s cubic-bezier(0.23, 1, 0.32, 1)';
+                    node.style.opacity = '1';
+                    node.style.transform = 'translateY(0)';
+                }, 300 + (i * 100));
+            });
+        });
+    </script>
+</body>
+</html>

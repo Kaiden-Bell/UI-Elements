@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HW Stratigraphy Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;800&family=JetBrains+Mono:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --substrate-matte: #121412;
+            --solder-mask: #1a2a22;
+            --copper-raw: #b87333;
+            --copper-bright: #ff9d4d;
+            --copper-oxidized: #8b4513;
+            --trace-glow: rgba(255, 157, 77, 0.4);
+            --silkscreen: #e0e0e0;
+            --via-silver: #a8a9ad;
+            --surface-finish: rgba(255, 255, 255, 0.03);
+            --transition-smooth: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--substrate-matte);
+            color: var(--silkscreen);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 40px 40px;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.75rem;
+        }
+
+        /* --- Laminated Layout --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 80px 20px;
+            position: relative;
+        }
+
+        header {
+            margin-bottom: 120px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .engineer-title {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 800;
+            line-height: 0.9;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--silkscreen) 30%, var(--copper-raw) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- Stratigraphy Layer Effect --- */
+        .project-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 4px; /* Mimic thin laminate adhesive layers */
+        }
+
+        .project-layer {
+            position: relative;
+            background: var(--solder-mask);
+            border-left: 4px solid var(--copper-raw);
+            padding: 40px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            transform: perspective(1000px) rotateX(0deg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* Copper Trace Visuals */
+        .project-layer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(90deg, transparent 95%, var(--trace-glow) 95.5%, transparent 96%),
+                linear-gradient(0deg, transparent 90%, var(--trace-glow) 90.5%, transparent 91%);
+            background-size: 60px 60px;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        /* Hover Interaction - The "Lamination Lift" */
+        .project-layer:hover {
+            transform: perspective(1000px) rotateX(-2deg) translateY(-10px);
+            background: #1e332a;
+            border-left-color: var(--copper-bright);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 15px var(--trace-glow);
+        }
+
+        .layer-header {
+            display: grid;
+            grid-template-columns: 80px 1fr auto;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .layer-num {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--copper-raw);
+            opacity: 0.5;
+        }
+
+        .layer-title h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .layer-tags {
+            display: flex;
+            gap: 15px;
+        }
+
+        .tag {
+            background: rgba(0,0,0,0.3);
+            padding: 4px 10px;
+            border: 1px solid rgba(184, 115, 51, 0.3);
+            font-size: 0.65rem;
+        }
+
+        .layer-content {
+            max-height: 0;
+            opacity: 0;
+            transition: var(--transition-smooth);
+            padding-left: 100px;
+            padding-top: 0;
+        }
+
+        .project-layer:hover .layer-content {
+            max-height: 300px;
+            opacity: 1;
+            padding-top: 30px;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+
+        .spec-item label {
+            display: block;
+            color: var(--copper-raw);
+            margin-bottom: 8px;
+        }
+
+        .spec-item p {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: #ccc;
+        }
+
+        /* Decorative Elements */
+        .pcb-trace {
+            position: absolute;
+            background: var(--copper-raw);
+            opacity: 0.2;
+        }
+
+        .trace-h { height: 1px; width: 200px; }
+        .trace-v { width: 1px; height: 200px; }
+        
+        .via {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--via-silver);
+            position: absolute;
+            box-shadow: 0 0 5px var(--via-silver);
+        }
+
+        .status-pulse {
+            width: 6px;
+            height: 6px;
+            background: #00ffaa;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 10px;
+            box-shadow: 0 0 10px #00ffaa;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        /* Subtle Grain Filter */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 9999;
+        }
+
+        @media (max-width: 768px) {
+            .specs-grid { grid-template-columns: 1fr; }
+            .layer-header { grid-template-columns: 40px 1fr; }
+            .layer-content { padding-left: 0; }
+            .layer-tags { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="noise">
+        <filter id="grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch" />
+            <feColorMatrix type="saturate" values="0" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#grain)" />
+    </svg>
+
+    <div class="container">
+        <!-- Copper Traces Decoration -->
+        <div class="pcb-trace trace-h" style="top: 100px; left: -50px;"></div>
+        <div class="pcb-trace trace-v" style="top: -50px; left: 150px;"></div>
+        <div class="via" style="top: 97px; left: 147px;"></div>
+
+        <header>
+            <div class="mono" style="margin-bottom: 20px;">
+                <span class="status-pulse"></span>System.Ready // Latency: 0.04ms
+            </div>
+            <h1 class="engineer-title">STRUCTURAL<br>INTEGRITY</h1>
+            <p class="mono" style="font-size: 1rem; color: var(--copper-raw);">
+                Senior Hardware Design Engineer / Specializing in High-Speed Stratigraphy
+            </p>
+        </header>
+
+        <section class="project-stack">
+            
+            <!-- Layer 01 -->
+            <div class="project-layer" style="z-index: 5;">
+                <div class="layer-header">
+                    <div class="layer-num mono">L.01</div>
+                    <div class="layer-title">
+                        <div class="mono" style="font-size: 0.6rem; color: var(--copper-raw);">Process Node: 5nm</div>
+                        <h3>Neural Vector Processor</h3>
+                    </div>
+                    <div class="layer-tags mono">
+                        <span class="tag">PCIe Gen 5</span>
+                        <span class="tag">DDR5</span>
+                        <span class="tag">FPGA</span>
+                    </div>
+                </div>
+                <div class="layer-content">
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <label class="mono">Architecture</label>
+                            <p>Custom RISC-V implementation optimized for tensor decomposition and low-latency inference cycles.</p>
+                        </div>
+                        <div class="spec-item">
+                            <label class="mono">Signal Integrity</label>
+                            <p>Managed 112Gbps SerDes lanes with sub-picosecond jitter tolerances across 12-layer FR4 substrate.</p>
+                        </div>
+                        <div class="spec-item">
+                            <label class="mono">Thermal Profile</label>
+                            <p>Vapor chamber integration reducing peak junction temperature by 14°C under 250W TDP.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 02 -->
+            <div class="project-layer" style="z-index: 4;">
+                <div class="layer-header">
+                    <div class="layer-num mono">L.02</div>
+                    <div class="layer-title">
+                        <div class="mono" style="font-size: 0.6rem; color: var(--copper-raw);">Substrate: Ceramic</div>
+                        <h3>Cryogenic Controller V3</h3>
+                    </div>
+                    <div class="layer-tags mono">
+                        <span class="tag">RF Design</span>
+                        <span class="tag">Analog</span>
+                        <span class="tag">Quantum</span>
+                    </div>
+                </div>
+                <div class="layer-content">
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <label class="mono">Environment</label>
+                            <p>Operational stability at 4 Kelvin. Materials chosen for matched thermal expansion coefficients.</p>
+                        </div>
+                        <div class="spec-item">
+                            <label class="mono">Isolation</label>
+                            <p>Discrete shielding layers preventing EMI interference with sensitive qubit resonance frequencies.</p>
+                        </div>
+                        <div class="spec-item">
+                            <label class="mono">Routing</label>
+                            <p>Strict length-matched differential pairs for synchronized pulse injection across 64 channels.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer 03 -->
+            <div class="project-layer" style="z-index: 3;">
+                <div class="layer-header">
+                    <div class="layer-num mono">L.03</div>
+                    <div class="layer-title">
+                        <div class="mono" style="font-size: 0.6rem; color: var(--copper-raw);">Form: Wearable</div>
+                        <h3>Bio-Metric Interface PCB</h3>
+                    </div>
+                    <div class="layer-tags mono">
+                        <span class="tag">Rigid-Flex</span>
+                        <span class="tag">BLE</span>
+                        <span class="tag">Ultra-Low Power</span>
+                    </div>
+                </div>
+                <div class="layer-content">
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <label class="mono">Flexibility</label>
+                            <p>Dynamic 4-layer Polyimide flex section rated for 100,000 bend cycles at 5mm radius.</p>
+                        </div>
+                        <div class="spec-item">
+                            <label class="mono">Power Budget</label>
+                            <p>Deep-sleep state current optimized to 1.2μA, extending battery life to 180 days on 30mAh cell.</p>
+                        </div>
+                        <div class="spec-item">
+                            <label class="mono">Sensing</label>
+                            <p>Integrated impedance spectroscopy for real-time hydration and metabolic tracking.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Termination Layer -->
+            <div class="project-layer" style="z-index: 2; border-bottom: 1px solid var(--copper-oxidized); opacity: 0.8;">
+                <div class="layer-header">
+                    <div class="layer-num mono">INF</div>
+                    <div class="layer-title">
+                        <div class="mono" style="font-size: 0.6rem;">Ground Plane</div>
+                        <h3 style="color: var(--copper-raw);">Establish Connection</h3>
+                    </div>
+                    <div class="mono" style="color: var(--via-silver);">0x44_72_61_69_6E</div>
+                </div>
+            </div>
+
+        </section>
+
+        <footer style="margin-top: 100px; border-top: 1px solid rgba(184, 115, 51, 0.2); padding-top: 40px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div class="mono" style="max-width: 400px; color: #666;">
+                    All designs compliant with IPC-2221 Standards. 
+                    Simulations performed via Ansys HFSS & Cadence Allegro.
+                </div>
+                <div class="mono" style="text-align: right;">
+                    <a href="#" style="color: var(--copper-bright); text-decoration: none; display: block; margin-bottom: 10px;">DOWNLOAD_SCHEMATICS.PDF</a>
+                    <span style="color: #444;">&copy; 2024 HARDWARE_ARCHITECT</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Subtle Mouse Follow Parallax for the layers
+        document.addEventListener('mousemove', (e) => {
+            const layers = document.querySelectorAll('.project-layer');
+            const x = (window.innerWidth / 2 - e.pageX) / 50;
+            const y = (window.innerHeight / 2 - e.pageY) / 50;
+
+            layers.forEach((layer, index) => {
+                const depth = (index + 1) * 0.2;
+                if(!layer.matches(':hover')) {
+                    layer.style.transform = `perspective(1000px) rotateX(${y * depth}deg) rotateY(${-x * depth}deg)`;
+                }
+            });
+        });
+
+        // Entry Animation
+        window.addEventListener('load', () => {
+            const layers = document.querySelectorAll('.project-layer');
+            layers.forEach((layer, i) => {
+                layer.style.opacity = '0';
+                layer.style.transform = 'translateY(50px)';
+                setTimeout(() => {
+                    layer.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+                    layer.style.opacity = '1';
+                    layer.style.transform = 'translateY(0)';
+                }, 200 * i);
+            });
+        });
+    </script>
+</body>
+</html>
+
+
